@@ -50,7 +50,21 @@ try {
   await page.goto(url)
   await page.waitForSelector('#paper h1')
   await page.waitForFunction(() => document.querySelector('#paper img')?.naturalWidth > 0)
+  const layoutDefaults = {
+    blockquotePadding: 6, orderedListIndent: 1.2, orderedListItemGap: 6,
+    orderedListBefore: 6, orderedListAfter: 6, unorderedListIndent: 1.2,
+    unorderedListItemGap: 3, unorderedListBefore: 6, unorderedListAfter: 6, indentSize: 2,
+  }
+  for (const [id, value] of Object.entries(layoutDefaults)) {
+    assert.equal(await page.locator('#' + id).inputValue(), String(value))
+  }
   assert.equal(await page.textContent('#paper h1'), '去山里，过一个慢周末')
+  assert.equal(await page.locator('#paper table').count(), 2)
+  assert.match(await page.locator('#paper table').first().innerText(), /✅ 完成/)
+  assert.match(await page.locator('#paper table').last().innerText(), /🟤 棕圆/)
+  assert.match(await page.locator('#paper table').first().innerText(), /🔧 调试/)
+  assert.equal(await page.locator('#paper table td').evaluateAll(cells => cells.filter(cell => !cell.textContent.trim()).length), 0)
+  assert.match(await page.locator('#licenses pre').textContent(), /html-to-image@\d/)
   assert.equal(await page.locator('#paper h2').first().evaluate(el => getComputedStyle(el).display), 'block')
   const capturePng = async (menuText, width, height, expected, copy = false) => {
     await click('#screenshot')
@@ -197,9 +211,9 @@ try {
   await click('#fontSize')
   await page.locator('#fontSize').press('ArrowRight')
   await page.locator('#blockquotePadding').press('ArrowRight')
-  assert.match(await page.innerHTML('#paper'), /padding:17px/)
+  assert.match(await page.innerHTML('#paper'), /padding:7px/)
   await page.locator('#unorderedListIndent').press('ArrowRight')
-  assert.match(await page.innerHTML('#paper'), /padding-left:1.7em/)
+  assert.match(await page.innerHTML('#paper'), /padding-left:1.25em/)
   await page.locator('#indentSize').press('ArrowRight')
   await click('#indent')
   assert.match(await page.innerHTML('#paper'), /#409b72/)
@@ -218,6 +232,8 @@ try {
   assert.match(payload['text/html'], /<strong style="color:#409b72/)
   assert.doesNotMatch(payload['text/html'], /<script|class=/)
   assert.match(payload['text/plain'], /什么也不安排/)
+  assert.match(payload['text/plain'], /写作图标速查/)
+  assert.match(payload['text/plain'], /✅ 完成/)
   console.log('✓ 离线打开、可拖动分栏、排版控制和剪贴板双格式内容')
 
   const md = await download('导出 Markdown')
@@ -302,6 +318,49 @@ try {
   await click('#dialog .primary')
   await page.waitForFunction(() => document.querySelector('#filename').textContent !== '新标题.md')
   console.log('✓ 窄屏编辑、预览、调色、重命名与删除')
+
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await replace(page, '# 间距测试\n\n前文\n\n1. 一\n2. 二\n\n中间\n\n- 甲\n- 乙\n\n后文')
+  const spacing = {
+    orderedListItemGap: 9, orderedListBefore: 3, orderedListAfter: 7,
+    unorderedListItemGap: 11, unorderedListBefore: 5, unorderedListAfter: 13,
+  }
+  for (const [id, value] of Object.entries(spacing)) {
+    await page.locator('#' + id).fill(String(value))
+  }
+  const gaps = await page.evaluate(() => {
+    const section = document.querySelector('#paper > section')
+    const [before, ordered, middle, unordered, after] = [...section.children].slice(1)
+    const gap = (a, b) => b.getBoundingClientRect().top - a.getBoundingClientRect().bottom
+    return [
+      gap(before, ordered), gap(ordered.children[0], ordered.children[1]), gap(ordered, middle),
+      gap(middle, unordered), gap(unordered.children[0], unordered.children[1]), gap(unordered, after),
+    ]
+  })
+  assert.deepEqual(gaps, [3, 9, 7, 5, 11, 13])
+  await page.waitForFunction(expected => new Promise((resolve, reject) => {
+    const request = indexedDB.open('md2wechat-v1', 2)
+    request.onerror = () => reject(request.error)
+    request.onsuccess = () => {
+      const db = request.result
+      const read = db.transaction('drafts').objectStore('drafts').get(localStorage.getItem('md2wechat:current'))
+      read.onsuccess = () => {
+        db.close()
+        resolve(Object.entries(expected).every(([key, value]) => read.result?.options[key] === value))
+      }
+      read.onerror = () => { db.close(); reject(read.error) }
+    }
+  }), spacing)
+  await page.reload()
+  await page.waitForSelector('#paper ol')
+  for (const [id, value] of Object.entries(spacing)) {
+    assert.equal(await page.locator('#' + id).inputValue(), String(value))
+  }
+  await click('#reset')
+  for (const [id, value] of Object.entries(layoutDefaults)) {
+    assert.equal(await page.locator('#' + id).inputValue(), String(value))
+  }
+  console.log('✓ 列表间距实际布局、保存恢复与重置')
   assert.deepEqual(failures, [])
 } finally {
   await browser.close()

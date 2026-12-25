@@ -72,9 +72,35 @@ test('引用内边距、有序与无序列表缩进及首行缩进可分别调�
     unorderedListIndent: 1.1, indent: true, indentSize: 1.3,
   })
   assert.match(html, /<blockquote style="margin:18px 0;padding:9px;/)
-  assert.match(html, /<ol start="1" style="margin:14px 0;padding-left:2.4em">/)
-  assert.match(html, /<ul style="margin:14px 0;padding-left:1.1em">/)
+  assert.match(html, /<ol start="1" style="margin:6px 0 6px;padding-left:2.4em">/)
+  assert.match(html, /<ul style="margin:6px 0 6px;padding-left:1.1em">/)
   assert.match(html, /text-indent:1.3em/)
+})
+
+test('列表默认值与独立的项目、前后间距适用于嵌套列表', () => {
+  const source = '前文\n\n1. 一\n2. 二\n   - 甲\n   - 乙\n\n后文'
+  const defaults = compile(source).html
+  assert.match(defaults, /<ol start="1" style="margin:6px 0 6px;padding-left:1.2em">/)
+  assert.match(defaults, /<li style="margin:6px 0 0;padding-left:2px">二/)
+  assert.match(defaults, /<ul style="margin:6px 0 6px;padding-left:1.2em">/)
+  assert.match(defaults, /<li style="margin:3px 0 0;padding-left:2px">乙/)
+  assert.match(compile('> 引用').html, /padding:6px/)
+
+  const { html, text } = compile(source, {
+    orderedListItemGap: 0, orderedListBefore: 3, orderedListAfter: 7,
+    unorderedListItemGap: 11, unorderedListBefore: 12, unorderedListAfter: 13,
+  })
+  assert.match(html, /<p style="margin:0 0 0px;">前文<\/p><ol start="1" style="margin:3px 0 7px;/)
+  assert.match(html, /<li style="margin:0px 0 0;padding-left:2px">二/)
+  assert.match(html, /<ul style="margin:12px 0 13px;padding-left:1.2em">/)
+  assert.match(html, /<li style="margin:11px 0 0;padding-left:2px">乙/)
+  assert.equal(text, '前文\n\n1. 一\n2. 二\n  • 甲\n  • 乙\n\n后文')
+
+  const bounded = compile('- 一\n- 二', {
+    unorderedListItemGap: 99, unorderedListBefore: -1, unorderedListAfter: Infinity,
+  }).html
+  assert.match(bounded, /margin:0px 0 6px;padding-left:1.2em/)
+  assert.match(bounded, /<li style="margin:32px 0 0;/)
 })
 
 test('微信链接可点击，外链去重并与作者脚注分开编号', () => {

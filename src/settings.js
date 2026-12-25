@@ -15,7 +15,13 @@ const ranges = [
 const layoutRanges = [
   ['blockquotePadding', '引用内边距', 0, 32, 1, 'px'],
   ['orderedListIndent', '有序列表缩进', 0.5, 4, 0.05, 'em'],
+  ['orderedListItemGap', '有序列表项目间距', 0, 32, 1, 'px'],
+  ['orderedListBefore', '有序列表前间距', 0, 32, 1, 'px'],
+  ['orderedListAfter', '有序列表后间距', 0, 32, 1, 'px'],
   ['unorderedListIndent', '无序列表缩进', 0.5, 4, 0.05, 'em'],
+  ['unorderedListItemGap', '无序列表项目间距', 0, 32, 1, 'px'],
+  ['unorderedListBefore', '无序列表前间距', 0, 32, 1, 'px'],
+  ['unorderedListAfter', '无序列表后间距', 0, 32, 1, 'px'],
   ['indentSize', '首行缩进距离', 0, 4, 0.1, 'em'],
 ]
 const get = id => document.getElementById(id)

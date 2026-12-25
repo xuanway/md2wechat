@@ -2,8 +2,10 @@
 export const defaults = {
   theme: 'spring', accent: '#409b72', chineseFont: 'sans', englishFont: 'sans',
   fontSize: 16, lineHeight: 1.8,
-  letterSpacing: 0.5, paragraphGap: 16, blockquotePadding: 16,
-  orderedListIndent: 1.65, unorderedListIndent: 1.65, indentSize: 2,
+  letterSpacing: 0.5, paragraphGap: 16, blockquotePadding: 6,
+  orderedListIndent: 1.2, orderedListItemGap: 6, orderedListBefore: 6, orderedListAfter: 6,
+  unorderedListIndent: 1.2, unorderedListItemGap: 3, unorderedListBefore: 6, unorderedListAfter: 6,
+  indentSize: 2,
   linkFootnotes: true, indent: false, hideTitle: false,
 }
 

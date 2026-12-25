@@ -14,29 +14,30 @@
 
 ## 🌐 在线使用
 
-在线地址：**[md2wechat 在线编辑器](https://xuanway.github.io/md2wechat/)**。
+<span style="color: #28a745; font-weight: bold;">在线地址：</span>**[md2wechat 在线编辑器](https://xuanway.github.io/md2wechat/)**。
 
 
 ## 🚀 本地运行
 
-``运行：``
+<span style="color: #1677ff; font-weight: bold;">运行：</span>
 
 ```sh
-cd md2wechat
-npm ci
-npm run dev
+cd md2wechat  # 进入项目目录
+npm ci        # 安装项目依赖
+npm run dev   # 启动本地开发服务器
 ```
 
 打开 [http://127.0.0.1:5173](http://127.0.0.1:5173)。服务仅监听本机，按 `Ctrl+C` 停止；可通过环境变量 `PORT` 修改端口。
 
 运行 `npm run build` 可生成 `dist/index.html`，用浏览器打开即可**离线使用**。
 
-``验证：``
+
+<span style="color: #1677ff; font-weight: bold;">验证：</span>
 
 ```sh
-npm test
-npm run test:browser
-npm run notices -- --check
+npm test              # 运行单元测试
+npm run test:browser  # 运行浏览器测试
+npm run notices       # 检查第三方许可证声明
 ```
 
 ## 📝 开始写作
@@ -49,6 +50,8 @@ npm run notices -- --check
 > [!TIP]
 > 1）调整图片大小时，先完整选中编辑区中的图片命令，再使用图片大小滑块；设为 `0` 可恢复原始大小。
 > 2）草稿、排版设置和本地图片保存在当前浏览器的 IndexedDB 中，更换浏览器或访问地址、清理浏览数据后可能无法访问。请定期导出 Markdown 备份。不同标签页同时修改同一草稿时，较晚保存的版本会另存为副本。
+> 3）有序和无序列表可分别调整缩进、项目间距以及列表前后的间距。
+> 4）首次打开的示例文章末尾有分类图标表，可直接复制图标。
 
 ## ✨ 编译规则
 

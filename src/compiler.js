@@ -104,9 +104,15 @@ function typography(options) {
   const leading = bounded(options.lineHeight, 1.2, 2.8, 1.8)
   const tracking = bounded(options.letterSpacing, 0, 5, 0.5)
   const gap = bounded(options.paragraphGap, 0, 48, 16)
-  const quotePadding = bounded(options.blockquotePadding, 0, 32, 16)
-  const orderedListIndent = bounded(options.orderedListIndent, 0.5, 4, 1.65)
-  const unorderedListIndent = bounded(options.unorderedListIndent, 0.5, 4, 1.65)
+  const quotePadding = bounded(options.blockquotePadding, 0, 32, 6)
+  const listStyle = prefix => ({
+    indent: bounded(options[`${prefix}ListIndent`], 0.5, 4, 1.2),
+    itemGap: bounded(options[`${prefix}ListItemGap`], 0, 32, prefix === 'ordered' ? 6 : 3),
+    before: bounded(options[`${prefix}ListBefore`], 0, 32, 6),
+    after: bounded(options[`${prefix}ListAfter`], 0, 32, 6),
+  })
+  const orderedList = listStyle('ordered')
+  const unorderedList = listStyle('unordered')
   const indentSize = bounded(options.indentSize, 0, 4, 2)
   const wash = tint(color, 0.075)
   const body = `font-family:${englishFont};font-size:${size}px;line-height:${leading};letter-spacing:${tracking}px;` +
@@ -128,7 +134,7 @@ function typography(options) {
     return `<${tag} style="${style}">`
   }
   const quote = `<blockquote style="margin:18px 0;padding:${quotePadding}px;font-size:${size - 1}px;color:#585b5f;${quotes[theme.quote]}">`
-  return { body, chineseFont, englishFont, color, gap, heading, quote, wash, orderedListIndent, unorderedListIndent, indentSize }
+  return { body, chineseFont, englishFont, color, gap, heading, quote, wash, orderedList, unorderedList, indentSize }
 }
 
 function textMarkup(content, chineseFont, englishFont) {
@@ -162,7 +168,7 @@ function resolveImage(source, assets) {
 
 /** Produce the same fragment for the preview, rich clipboard and CLI, without a DOM. */
 export function compile(source, options = {}) {
-  const { body, chineseFont, englishFont, color, gap, heading, quote, wash, orderedListIndent, unorderedListIndent, indentSize } = typography(options)
+  const { body, chineseFont, englishFont, color, gap, heading, quote, wash, orderedList, unorderedList, indentSize } = typography(options)
   const tokens = markdown.parse(source, { hideTitle: options.hideTitle })
   const html = [`<section style="${body}">`]
   const text = []
@@ -237,9 +243,10 @@ export function compile(source, options = {}) {
         case 'paragraph_open': {
           if (token.hidden) break
           const last = tokens[i + 3]?.nesting === -1 || !tokens[i + 3]
+          const beforeList = ['bullet_list_open', 'ordered_list_open'].includes(tokens[i + 3]?.type)
           const hasImage = tokens[i + 1]?.children?.[0]?.type === 'image'
           const indent = options.indent && token.level === 0 && !hasImage ? `text-indent:${indentSize}em;` : ''
-          emit(`<p style="margin:0 0 ${last ? 0 : gap}px;${indent}">`)
+          emit(`<p style="margin:0 0 ${last || beforeList ? 0 : gap}px;${indent}">`)
           break
         }
         case 'paragraph_close': if (!token.hidden) emit('</p>', '\n\n'); break
@@ -273,14 +280,16 @@ export function compile(source, options = {}) {
         case 'ordered_list_open': {
           const start = tag === 'ol' ? Number(token.attrGet('start') ?? 1) : null
           const attr = start === null ? '' : ` start="${start}"`
-          const indent = tag === 'ol' ? orderedListIndent : unorderedListIndent
-          emit(`<${tag}${attr} style="margin:${lists.length ? 6 : 14}px 0;padding-left:${indent}em">`, lists.length ? '\n' : '')
-          lists.push(start)
+          const style = tag === 'ol' ? orderedList : unorderedList
+          emit(`<${tag}${attr} style="margin:${style.before}px 0 ${style.after}px;padding-left:${style.indent}em">`, lists.length ? '\n' : '')
+          lists.push({ next: start, count: 0, itemGap: style.itemGap })
           break
         }
         case 'list_item_open': {
-          const prefix = lists.at(-1) === null ? '•' : `${lists[lists.length - 1]++}.`
-          emit('<li style="margin:6px 0;padding-left:2px">', '  '.repeat(lists.length - 1) + prefix + ' ')
+          const list = lists.at(-1)
+          const prefix = list.next === null ? '•' : `${list.next++}.`
+          const margin = list.count++ ? list.itemGap : 0
+          emit(`<li style="margin:${margin}px 0 0;padding-left:2px">`, '  '.repeat(lists.length - 1) + prefix + ' ')
           break
         }
         case 'list_item_close': emit('</li>', '\n'); break
