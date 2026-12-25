@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: https: http:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>md2wechat · 公众号排版</title>
+  <link rel="icon" href="<!--ICON-->">
+  <style><!--CSS--></style>
+</head>
+<body data-pane="write">
+<header class="top">
+  <div class="brand"><img src="<!--ICON-->" alt="">md2wechat</div>
+  <span class="divider"></span>
+  <button class="drafts" id="drafts" aria-haspopup="true" title="管理本地草稿"><i data-i="FileText"></i><span id="filename">草稿</span><i data-i="ChevronDown"></i></button>
+  <span class="save" id="save" role="status"></span>
+  <div class="stretch"></div>
+  <button id="night" title="切换深色模式" class="icon minor"><i data-i="Moon"></i></button>
+  <button id="help" title="使用帮助" class="icon minor"><i data-i="CircleHelp"></i></button>
+  <span class="divider desktop-rule"></span>
+  <button id="import" title="导入 Markdown，可同时选择文中引用的图片"><i data-i="Upload"></i><span>导入</span></button>
+  <button id="export" title="导出文章" aria-haspopup="true"><i data-i="Download"></i><span>导出</span><i data-i="ChevronDown"></i></button>
+  <button id="screenshot" title="截取当前应用界面作为封面" aria-haspopup="true"><i data-i="Image"></i><span>封面截图</span><i data-i="ChevronDown"></i></button>
+  <button id="toggle-style" aria-label="排版" aria-expanded="true" aria-controls="style" title="显示或隐藏排版"><i data-i="SlidersHorizontal"></i><span>排版</span></button>
+  <button id="copy" class="primary" title="复制为公众号富文本"><i data-i="Copy"></i><span>复制到公众号</span></button>
+</header>
+<nav class="mobile-nav">
+  <button data-pane="write"><i data-i="PenLine"></i>编辑</button>
+  <button data-pane="read"><i data-i="Eye"></i>预览</button>
+  <button data-pane="style"><i data-i="SlidersHorizontal"></i>排版</button>
+  <div class="stretch"></div>
+  <button id="more" class="icon" title="更多操作"><i data-i="Ellipsis"></i></button>
+</nav>
+<main id="workspace">
+  <section id="write" aria-label="Markdown 编辑器">
+    <div class="bar">
+      <div class="toolbar" role="toolbar" aria-label="编辑工具" id="tools"></div>
+      <button title="专注写作" id="focus" class="icon"><i data-i="Maximize"></i></button>
+    </div>
+    <div id="editor"></div>
+  </section>
+  <div id="splitter" role="separator" tabindex="0" aria-orientation="vertical"
+    aria-label="调整编辑器与预览区宽度" aria-valuemin="25" aria-valuemax="75" aria-valuenow="50"
+    aria-valuetext="编辑器 50%，预览 50%"></div>
+  <section id="read" aria-label="预览">
+    <div class="bar preview-head">
+      <h2><i data-i="Eye"></i>预览</h2>
+      <div class="segmented" role="group" aria-label="预览宽度">
+        <button data-device="phone" title="手机预览" aria-pressed="true"><i data-i="Smartphone"></i><span>手机</span></button>
+        <button data-device="desktop" title="桌面预览" aria-pressed="false"><i data-i="Monitor"></i><span>桌面</span></button>
+      </div>
+      <button id="expand" title="放大预览" class="icon"><i data-i="Expand"></i></button>
+    </div>
+    <div id="paper-scroll" tabindex="0">
+      <article id="paper"></article>
+    </div>
+    <button id="warning" hidden><i data-i="TriangleAlert"></i><span></span></button>
+  </section>
+  <div id="style-splitter" role="separator" tabindex="0" aria-orientation="vertical"
+    aria-label="调整预览与排版面板宽度" aria-valuemin="220" aria-valuemax="480" aria-valuenow="256"
+    aria-valuetext="排版面板宽度 256 像素"></div>
+  <aside id="style" aria-label="排版">
+    <div class="bar">
+      <h2><i data-i="SlidersHorizontal"></i>排版</h2>
+      <div class="stretch"></div>
+      <button id="reset"><i data-i="RotateCcw"></i>重置</button>
+    </div>
+    <div class="settings">
+      <div class="section">
+        <h3>文章主题</h3>
+        <div id="themes"></div>
+        <h3>主题色</h3>
+        <div id="swatches">
+          <label title="自定义主题色" class="picker"><input id="picker" type="color" aria-label="自定义主题色"></label>
+        </div>
+      </div>
+      <div class="section">
+        <label for="chineseFont" class="font-label">中文字体</label>
+        <div class="select">
+          <select id="chineseFont">
+            <option value="sans">系统默认</option>
+            <option value="serif">宋体</option>
+            <option value="fangsong">仿宋</option>
+            <option value="kaiti">楷体</option>
+          </select>
+          <i data-i="ChevronDown"></i>
+        </div>
+        <label for="englishFont" class="font-label">英文字体</label>
+        <div class="select">
+          <select id="englishFont">
+            <option value="sans">系统默认</option>
+            <option value="times">Times New Roman</option>
+            <option value="serif">Georgia</option>
+            <option value="arial">Arial</option>
+            <option value="mono">等宽字体</option>
+          </select>
+          <i data-i="ChevronDown"></i>
+        </div>
+        <h3>字体与段落</h3>
+        <div id="ranges"></div>
+      </div>
+      <div class="section">
+        <h3>引用、列表与图片</h3>
+        <div id="layout-ranges"></div>
+        <div id="image-size-control">
+          <label for="imageSize">图片大小<output id="imageSize-value" for="imageSize">选中内联图片</output></label>
+          <input id="imageSize" type="range" min="-100" max="100" step="1" value="0" disabled>
+        </div>
+      </div>
+      <div class="section switches">
+        <label>启用首行缩进<input type="checkbox" role="switch" id="indent"></label>
+        <label>外链转脚注<input type="checkbox" role="switch" id="linkFootnotes"></label>
+        <label>隐藏首个大标题<input type="checkbox" role="switch" id="hideTitle"></label>
+      </div>
+    </div>
+  </aside>
+</main>
+<footer>
+  <div class="md-badge">
+    <svg width="20" height="14" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <rect x="1" y="1" width="22" height="14" rx="2.4"/><path d="M5 12V5l3 3.5L11 5v7M17 4v7m-3-3 3 3 3-3"/>
+    </svg>Markdown
+  </div>
+  <span class="divider"></span>
+  <span id="count">0 字</span><span id="minutes">约 0 分钟阅读</span>
+  <span class="divider cursor"></span>
+  <span id="cursor" class="cursor"></span>
+  <div class="stretch"></div>
+  <label class="sync"><i data-i="ArrowUpDown"></i>同步滚动<input type="checkbox" role="switch" id="sync" checked></label>
+  <span class="divider"></span>
+  <button id="shortcuts"><i data-i="Keyboard"></i>快捷键</button>
+</footer>
+<div id="menu" class="popup" hidden></div>
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <header><h2 id="dialog-title"></h2><button class="icon close" title="关闭"><i data-i="X"></i></button></header>
+  <div id="dialog-body"></div>
+</dialog>
+<dialog id="licenses" aria-labelledby="license-title">
+  <header><h2 id="license-title">第三方软件声明</h2><button class="icon close" title="关闭"><i data-i="X"></i></button></header>
+  <pre><!--NOTICES--></pre>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<input id="open-md" type="file" multiple hidden accept=".md,.markdown,.txt,.mdown,text/markdown,text/plain,image/png,image/jpeg,image/gif,image/webp">
+<input id="open-img" type="file" hidden accept="image/png,image/jpeg,image/gif,image/webp">
+<script><!--APP--></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!-- <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
+  <rect x="1" y="1" width="38" height="38" rx="11" fill="#f3632b"/>
+  <path fill="#fff" d="M8 28V12h4.6l7.5 8.5 7.3-8.5H32v16h-4.7v-9.1L20 27 12.7 19v9z"/>
+  <path d="M8 12h4.6l7.5 8.5L20 27z" fill="#ffdcc4"/>
+  <path d="m27.3 19 4.7-7v16h-4.7z" fill="#fff"/>
+</svg> -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
+  <rect x="1" y="1" width="38" height="38" rx="11" fill="#f3632b"/>
+
+  <!-- 3D extrusion -->
+  <path
+    fill="#bd431d"
+    transform="translate(0.8 1.2)"
+    d="M8 28V12h4.6l7.5 8.5 7.3-8.5H32v16h-4.7v-9.1L20 27 12.7 19v9z"/>
+
+  <!-- M front face -->
+  <path fill="#fff"
+    d="M8 28V12h4.6l7.5 8.5 7.3-8.5H32v16h-4.7v-9.1L20 27 12.7 19v9z"/>
+
+  <!-- Uniform white surface -->
+  <path d="M8 12h4.6l7.5 8.5L20 27z" fill="#fff"/>
+  <path d="m27.3 19 4.7-7v16h-4.7z" fill="#fff"/>
+</svg>
